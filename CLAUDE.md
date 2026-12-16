@@ -18,14 +18,15 @@ Projeto **separado** do "Pra Onde Foi?" (repositório `praondefoi`): não mistur
 | Arquivo | Para que serve |
 |---|---|
 | `index.html` | Página única: estilo (CSS no `<style>`) e telas (lista, editar item, compartilhar, entrar na lista, confirmação). Carrega `app.js` como módulo. |
-| `app.js` | Toda a lógica: Firebase, código da lista, adicionar/editar/apagar itens, preços, comparação com a última compra, totais. |
+| `app.js` | Toda a lógica: Firebase, código da lista, adicionar/editar/apagar itens, sugestões enquanto digita, un/kg, histórico de preços, totais, "Desfazer". |
+| `catalogo.js` | Banco fixo de sugestões (`window.CATALOGO`): nomes de produtos comuns; os que terminam com ` *` são vendidos por kg. |
 | `sw.js` | Service worker: guarda o app no aparelho para abrir sem internet. Ao mudar arquivos, **aumentar a versão** em `CACHE` (ex.: `santin-compras-v3`). |
 | `manifest.webmanifest` | Nome, cores e ícones para instalar na tela inicial. |
 | `icone-*.png`, `apple-touch-icon.png` | Ícones do app. |
 
 ## Visual
 
-Mesma estética do Pra Onde Foi?: marinho `#0E1525` + dourado `#FED13D` + branco, fonte Inter, bordas finas, cantos de 6–8px, modo escuro automático (`prefers-color-scheme`). As cores ficam nas variáveis CSS do `:root` em `index.html`.
+Mesma estética do Pra Onde Foi?: fundo `#f5f6f8`, cartões brancos, marinho `#0E1525` + dourado `#FED13D`, fonte Libre Franklin, botões em pílula, janelas que sobem de baixo, cantos de 10–22px, modo escuro automático (`prefers-color-scheme`). As cores ficam nas variáveis CSS do `:root` em `index.html`.
 
 ## Firebase
 
@@ -39,13 +40,13 @@ Mesma estética do Pra Onde Foi?: marinho `#0E1525` + dourado `#FED13D` + branco
 ### Estrutura dos dados
 
 ```
-listas/{codigo}/itens/{id}     → { nome, qtd, preco, ok, ordem, ant? }
-listas/{codigo}/precos/{p_<nome codificado>} → { k, preco, id }
+listas/{codigo}/itens/{id}     → { nome, qtd, un, preco, ok, ordem, ant? }
+listas/{codigo}/precos/{p_<nome codificado>} → { k, nome, preco, un, id, em, ps }
 ```
 
 - `codigo`: formato `santin-xxxx-xxxx` (gerado com `crypto.getRandomValues`), mínimo 12 caracteres, só `a-z 0-9 -`.
-- `itens`: `qtd` e `preco` são números; `preco` é por unidade (0 = sem preço); `ok` = já no carrinho; `ordem` = timestamp para ordenar; `ant` = preço da compra anterior, guardado quando o item vai ao carrinho.
-- `precos`: histórico do último preço pago por nome de item (`k` = nome em minúsculas), usado para mostrar "mais caro/mais barato que da última vez". O ID do documento é `p_` + `encodeURIComponent(k)`.
+- `itens`: `qtd` e `preco` são números; `un` = `'un'` ou `'kg'` (sem `un` = unidade); `preco` é por unidade ou por kg (0 = sem preço); `ok` = já no carrinho; `ordem` = timestamp para ordenar; `ant` = preço da compra anterior, guardado quando o item vai ao carrinho.
+- `precos`: histórico por item, usado nas sugestões e no "mais caro/mais barato que da última vez". `k` = nome normalizado (minúsculas, sem acento, espaços únicos: "Café" = "cafe"); `nome` = como mostrar; `un`; `preco` = último preço pago (0 = só lembrado, nunca teve preço); `em` = quando foi gravado; `ps` = até 6 últimos preços `[{p, em}]`. O ID do documento é `p_` + `encodeURIComponent(k)`. Documentos antigos (sem `em`, `k` só em minúsculas) continuam valendo: ao ler, fica o registro mais novo de cada nome normalizado.
 
 ### Regras de segurança (publicadas no console, aba Regras do Firestore)
 
@@ -82,5 +83,5 @@ Ninguém consegue listar quais códigos existem; só entra quem sabe o código. 
 
 ## Ideias pendentes
 
-- Separar a lista em compras **mensais** e **semanais** (sugerido, ainda não feito).
+- Separar a lista em compras **mensais** e **semanais** (sugerido; o Allysson preferiu manter simples por enquanto).
 - Se precisar de mais segurança: login com conta Google (Firebase Auth) e regras por usuário.

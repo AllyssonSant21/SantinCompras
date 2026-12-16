@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0E1525">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="Santin Compras">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,133 +14,174 @@
 <title>Santin Compras</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 <style>
-  /* estética do Pra Onde Foi?: marinho + dourado + branco, Inter, bordas finas, cantos 6–8px */
+  /* estética do Pra Onde Foi?: fundo cinza-claro, cartões brancos, dourado #FED13D, marinho #0E1525, Libre Franklin */
   :root{
-    --bg:#ffffff; --surface:#ffffff; --field:#ffffff; --text:#1a1f36; --muted:#697386; --ph:#8792a2;
-    --divider:#e3e8ee; --track:#ebeef1;
-    --navy:#0E1525; --navy-h:#1c2740; --gold:#FED13D; --num:#b8860b; --red:#c0123c;
-    --pri-bg:var(--navy); --pri-fg:#fff; --pri-ic:var(--gold);
-    --r-btn:6px; --r-campo:6px; --r-cartao:8px;
+    --bg:#f5f6f8; --surface:#ffffff; --field:#ffffff; --text:#1f1d1e; --muted:#67645d; --ph:#8a877f;
+    --fg-rgb:31,29,30; --divider:rgba(var(--fg-rgb),.12); --line:rgba(var(--fg-rgb),.08); --track:rgba(var(--fg-rgb),.07);
+    --navy:#0E1525; --gold:#FED13D; --gold-h:#ffdb5c; --gold-txt:#7f6200; --ink:#1f1d1e;
+    --red:#b3261e; --red-bg:#fdecea; --green:#14713b; --green-bg:#e6f4ec;
+    --overlay:rgba(20,20,20,.42); --shadow:0 10px 30px rgba(20,20,20,.14);
   }
   @media (prefers-color-scheme: dark){
     :root{ --bg:#141414; --surface:#1e1e1e; --field:#161616; --text:#f2f2f0; --muted:#a3a3a0; --ph:#8c8c88;
-      --divider:rgba(255,255,255,.10); --track:rgba(255,255,255,.08);
-      --num:#FED13D; --red:#ff8a8d;
-      --pri-bg:var(--gold); --pri-fg:var(--navy); --pri-ic:var(--navy); }
+      --fg-rgb:242,242,240; --gold-txt:#FED13D;
+      --red:#ff8a8d; --red-bg:rgba(229,72,77,.16); --green:#4cc38a; --green-bg:rgba(76,195,138,.14);
+      --overlay:rgba(0,0,0,.62); --shadow:0 10px 30px rgba(0,0,0,.45); }
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
   html,body{overflow-x:clip}
   body{margin:0;background:var(--bg);color:var(--text);
-    font:15px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 150px}
-  .topo{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
-  .ic{width:40px;height:40px;border-radius:var(--r-cartao);background:var(--pri-bg);color:var(--pri-ic);display:grid;place-items:center;flex:none}
-  h1{font-size:20px;font-weight:700;margin:0;letter-spacing:-.01em}
-  .sub{color:var(--muted);font-size:13px}
-  #f{background:var(--surface);border:1px solid var(--divider);border-radius:var(--r-cartao);
-    padding:10px;display:grid;grid-template-columns:1fr 64px 44px;gap:8px}
-  label{font-size:12px;font-weight:500;color:var(--muted);display:block;margin-bottom:4px}
-  .nome{grid-column:1/-1}
-  input{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--field);
-    border:1px solid var(--divider);border-radius:var(--r-campo);padding:9px 10px;min-width:0}
-  input::placeholder{color:var(--ph)}
-  input:focus{outline:none;border-color:var(--num);box-shadow:0 0 0 3px rgba(254,209,61,.35)}
-  button{font:inherit;cursor:pointer;border:0;border-radius:var(--r-btn)}
-  .add{background:var(--pri-bg);color:var(--pri-fg);font-weight:500;font-size:24px;line-height:1;padding:0;height:41px}
-  .add:hover{filter:brightness(1.15)}
-  .tabs{display:inline-flex;gap:2px;margin:18px 0 10px;padding:3px;background:var(--track);border-radius:var(--r-cartao)}
-  .tabs button{background:transparent;color:var(--muted);padding:6px 12px;font-size:13px;font-weight:500}
-  .tabs button.on{background:var(--pri-bg);color:var(--pri-fg)}
-  ul{list-style:none;padding:0;margin:0;background:var(--surface);border:1px solid var(--divider);border-radius:var(--r-cartao);overflow:hidden}
-  ul:empty{display:none}
-  li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--divider)}
-  li:first-child{border-top:0}
-  .chk{flex:none;width:24px;height:24px;border-radius:5px;border:1.5px solid var(--ph);
-    background:transparent;display:grid;place-items:center;padding:0}
-  .chk svg{opacity:0}
-  .chk path{stroke:var(--pri-ic)}
-  li.done .chk{background:var(--pri-bg);border-color:var(--pri-bg)}
-  li.done .chk svg{opacity:1}
-  .info{flex:1;min-width:0}
-  .n{font-weight:500;overflow-wrap:anywhere}
-  .meta{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
-  li.done .n{text-decoration:line-through;color:var(--muted)}
-  .preco{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
-  li.done .preco{color:var(--muted)}
-  .del{background:transparent;color:var(--ph);width:30px;height:30px;display:grid;place-items:center}
-  .del:hover{color:var(--red);background:var(--track)}
-  .vazio{text-align:center;color:var(--muted);padding:36px 10px;border:1px dashed var(--divider);border-radius:var(--r-cartao);font-size:14px}
-  .limpar{background:transparent;color:var(--red);font-size:13px;font-weight:500;padding:10px 0}
-  .total{position:fixed;left:0;right:0;bottom:0;background:var(--surface);
-    border-top:1px solid var(--divider);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
-  .total .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .total small{display:block;color:var(--muted);font-size:12px;font-weight:500}
-  .total b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
-  .total .g b{color:var(--num)}
-  .bar{grid-column:1/-1;height:6px;background:var(--track);border-radius:3px;overflow:hidden}
-  .bar i{display:block;height:100%;background:#e0a922;width:0;transition:width .3s}
-  .modal{position:fixed;inset:0;background:rgba(20,20,20,.42);display:none;align-items:center;justify-content:center;padding:20px}
-  .modal.show{display:flex}
-  .box{background:var(--surface);border:1px solid var(--divider);border-radius:var(--r-cartao);padding:18px;max-width:320px;width:100%;box-shadow:0 10px 30px rgba(20,20,20,.18)}
-  .box p{margin:0 0 14px}
-  .box .row{display:flex;gap:8px;justify-content:flex-end}
-  .box button{padding:8px 14px;font-weight:500}
-  .sec{background:var(--surface);color:var(--text);border:1px solid var(--divider) !important}
-  .dang{background:var(--red);color:#fff}
-  .dica{color:var(--muted);font-size:12px;margin:8px 2px 0}
-  .info,.preco{cursor:pointer}
-  .cp{font-size:12px;color:var(--muted);margin-top:2px}
-  .cp.sobe{color:var(--red)} .cp.desce{color:#05690d}
-  @media (prefers-color-scheme: dark){ .cp.desce{color:#4cc38a} }
-  .sempreco{background:transparent;border:1px dashed var(--ph) !important;color:var(--muted);font-size:13px;font-weight:500;padding:6px 10px;white-space:nowrap}
-  #ed .box h2{font-size:16px;margin:0 0 12px}
-  #ed .box input{margin-bottom:10px}
-  .dois{display:grid;grid-template-columns:80px 1fr;gap:8px}
-  .comp{font-size:13px;color:var(--muted);min-height:18px;margin:-2px 0 10px}
-  .comp.sobe{color:var(--red)} .comp.desce{color:#05690d}
-  @media (prefers-color-scheme: dark){ .comp.desce{color:#4cc38a} }
-  .marca{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);margin:0 0 14px}
-  .marca input{width:18px;height:18px;margin:0;accent-color:var(--pri-bg)}
-  .pri{background:var(--pri-bg);color:var(--pri-fg)}
+    font:15px/1.45 "Libre Franklin",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none;padding:0}
+  :focus{outline:none}
+  :focus-visible{outline:2px solid var(--gold-txt);outline-offset:2px}
+  .wrap{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 170px}
+
+  /* topo */
+  .topo{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
+  .logo{width:42px;height:42px;border-radius:12px;background:var(--navy);color:var(--gold);display:grid;place-items:center;flex:none}
   .topo .txt{flex:1;min-width:0}
-  .comp-btn{background:transparent;color:var(--text);border:1px solid var(--divider) !important;width:40px;height:40px;display:grid;place-items:center;flex:none}
-  .comp-btn:hover{background:var(--track)}
-  .cod{font:600 18px/1.3 ui-monospace,Menlo,Consolas,monospace;background:var(--track);border-radius:var(--r-campo);padding:10px;text-align:center;margin:0 0 12px;user-select:all;overflow-wrap:anywhere}
+  h1{font-size:22px;font-weight:900;margin:0;letter-spacing:-.015em;line-height:1.1}
+  .sub{color:var(--muted);font-size:13px}
+  .redondo{width:42px;height:42px;border-radius:999px;border:1px solid var(--divider);display:grid;place-items:center;flex:none}
+  .redondo:active{background:var(--track)}
+
+  /* adicionar */
+  #f{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+  .campo{width:100%;font-size:16px;background:var(--field);border:1.5px solid var(--divider);border-radius:10px;padding:10px 12px;min-width:0;height:46px}
+  .campo::placeholder{color:var(--ph);opacity:1}
+  .campo:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(254,209,61,.3)}
+  #nome{grid-column:1/-1}
+  #qtd{width:100%;text-align:center;font-variant-numeric:tabular-nums}
+  .seg{display:inline-flex;gap:2px;padding:3px;background:var(--track);border-radius:999px;height:46px;align-items:center}
+  .seg button{height:40px;min-width:46px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted)}
+  .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+  @media (prefers-color-scheme: dark){ .seg button[aria-pressed="true"]{background:var(--gold);color:var(--ink)} }
+  .add{height:46px;padding:0 18px;border-radius:999px;background:var(--gold);color:var(--ink);font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+  .add:active{background:var(--gold-h)}
+
+  /* sugestões enquanto digita */
+  #sug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;list-style:none;margin:0;padding:4px;background:var(--surface);
+    border:1px solid var(--divider);border-radius:12px;box-shadow:var(--shadow);max-height:320px;overflow:auto}
+  #sug li button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:11px 10px;border-radius:8px;min-height:44px}
+  #sug li button:active,#sug li button.on{background:var(--track)}
+  #sug .sn{flex:1;min-width:0;font-weight:600}
+  #sug .sn b{font-weight:900}
+  #sug .sm{font-size:12px;color:var(--muted);white-space:nowrap}
+  .ico-h{color:var(--gold-txt);flex:none}
+  .ico-c{color:var(--ph);flex:none}
+
+  /* abas */
+  .tabs{display:flex;gap:2px;margin:16px 0 10px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:999px}
+  .tabs button{flex:1;padding:8px 0;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted)}
+  .tabs button.on{background:var(--gold);color:var(--ink)}
+
+  /* lista */
+  #lista{list-style:none;padding:0;margin:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  #lista:empty{display:none}
+  #lista li{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-top:1px solid var(--line)}
+  #lista li:first-child{border-top:0}
+  .chk{flex:none;width:28px;height:28px;border-radius:8px;border:1.5px solid var(--ph);display:grid;place-items:center}
+  .chk svg{opacity:0}
+  li.done .chk{background:var(--navy);border-color:var(--navy)}
+  li.done .chk svg{opacity:1}
+  @media (prefers-color-scheme: dark){ li.done .chk{background:var(--gold);border-color:var(--gold)} li.done .chk path{stroke:var(--ink)} }
+  .info{flex:1;min-width:0;cursor:pointer}
+  .n{font-weight:600;overflow-wrap:anywhere}
+  .meta{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+  li.done .n{text-decoration:line-through;color:var(--muted)}
+  .cp{display:inline-block;font-size:12px;font-weight:700;margin-top:3px;padding:1px 8px;border-radius:999px;background:var(--track);color:var(--muted)}
+  .cp.sobe{background:var(--red-bg);color:var(--red)} .cp.desce{background:var(--green-bg);color:var(--green)}
+  .preco{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;cursor:pointer}
+  li.done .preco{color:var(--muted)}
+  .sempreco{border:1.5px dashed var(--ph);color:var(--gold-txt);font-size:13px;font-weight:600;padding:7px 11px;border-radius:999px;white-space:nowrap}
+  .vazio{text-align:center;color:var(--muted);padding:36px 14px;border:1.5px dashed var(--divider);border-radius:16px;font-size:14px}
+  .limpar{color:var(--red);font-size:14px;font-weight:600;padding:14px 4px}
+
+  /* total */
+  .total{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:3}
+  .total .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .total small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+  .total b{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .total .g b{color:var(--gold-txt)}
+  .bar{grid-column:1/-1;height:6px;background:var(--track);border-radius:3px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+
+  /* aviso rápido (desfazer) */
+  #toast{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;z-index:6;
+    background:var(--navy);color:#fff;border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);font-size:14px}
+  #toast span{flex:1}
+  #toast button{color:var(--gold);font-weight:700;padding:8px 10px}
+
+  /* janelas que sobem de baixo */
+  .modal{position:fixed;inset:0;background:var(--overlay);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .modal.show{display:flex}
+  .box{background:var(--surface);border-radius:22px 22px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));max-width:560px;width:100%;box-shadow:var(--shadow)}
+  .box::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--divider);margin:0 auto 14px}
+  .box h2{font-size:20px;font-weight:900;letter-spacing:-.01em;margin:0 0 6px}
+  .box p{margin:0 0 14px;color:var(--muted);font-size:14px}
+  label{font-size:12px;font-weight:500;color:var(--muted);display:block;margin:0 0 6px}
+  .row{display:flex;gap:8px}
+  .row>*{flex:1}
+  .btn{height:48px;border-radius:999px;font-weight:700;font-size:15px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+  .pri{background:var(--gold);color:var(--ink)}
+  .sec{border:1.5px solid var(--divider)}
+  .dang{border:1.5px solid rgba(229,72,77,.45);color:var(--red)}
   .col{display:flex;flex-direction:column;gap:8px}
-  .col button{padding:10px 14px;font-weight:500}
+  .dois{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+  .grupo{margin-bottom:12px}
+  .comp{font-size:13px;font-weight:600;border-radius:10px;padding:10px 12px;margin:0 0 12px;background:var(--track);color:var(--muted)}
+  .comp:empty{display:none}
+  .comp.sobe{background:var(--red-bg);color:var(--red)} .comp.desce{background:var(--green-bg);color:var(--green)}
+  .marca{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--text);margin:0 0 16px;min-height:44px}
+  .marca input{width:22px;height:22px;margin:0;accent-color:var(--navy)}
+  .hist{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+  .hist span{font-size:12px;color:var(--muted);background:var(--track);border-radius:999px;padding:3px 9px;font-variant-numeric:tabular-nums}
+  .cod{font:700 18px/1.3 ui-monospace,Menlo,Consolas,monospace;background:var(--track);border-radius:10px;padding:12px;text-align:center;margin:0 0 12px;user-select:all;overflow-wrap:anywhere}
   .ou{color:var(--muted);font-size:12px;text-align:center;margin:14px 0 8px}
-  .erro{color:var(--red);font-size:13px;min-height:0;margin:6px 2px 0}
+  .erro{color:var(--red);font-size:13px;margin:6px 2px 0}
   .erro:empty{display:none}
+  #erro{margin:0 0 10px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topo">
-    <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6"/></svg></div>
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6"/></svg></div>
     <div class="txt"><h1>Santin Compras</h1><div class="sub" id="resumo">Carregando…</div></div>
-    <button class="comp-btn" id="share" aria-label="Compartilhar lista"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><path d="M17 8v6M14 11h6"/></svg></button>
+    <button class="redondo" id="share" aria-label="Compartilhar lista"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><path d="M17 8v6M14 11h6"/></svg></button>
   </div>
   <div class="erro" id="erro"></div>
 
   <form id="f" autocomplete="off">
-    <input id="nome" placeholder="Adicionar item (ex.: Arroz 5 kg)" aria-label="Item" required>
-    <input id="qtd" type="number" inputmode="decimal" min="0" step="any" value="1" aria-label="Quantidade">
-    <button class="add" type="submit" aria-label="Adicionar">+</button>
+    <input id="nome" class="campo" placeholder="O que precisa comprar?" aria-label="Item" autocapitalize="sentences" enterkeyhint="done" required>
+    <ul id="sug" hidden></ul>
+    <input id="qtd" class="campo" type="text" inputmode="decimal" value="1" aria-label="Quantidade">
+    <div class="seg" role="group" aria-label="Unidade">
+      <button type="button" data-un="un" aria-pressed="true">un</button>
+      <button type="button" data-un="kg" aria-pressed="false">kg</button>
+    </div>
+    <button class="add" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Pôr</button>
   </form>
-  <div class="dica">No mercado, toque no item para colocar o preço.</div>
 
   <div class="tabs">
     <button data-f="todos" class="on">Todos</button>
     <button data-f="falta">Faltam</button>
-    <button data-f="ok">Comprados</button>
+    <button data-f="ok">No carrinho</button>
   </div>
 
   <ul id="lista"></ul>
   <div class="vazio" id="vazio" hidden></div>
-  <button class="limpar" id="limpar" hidden>Remover itens comprados</button>
+  <button class="limpar" id="limpar" hidden>Terminar compra (tirar os do carrinho)</button>
 </div>
+
+<div id="toast" hidden><span id="tTxt"></span><button id="tBtn">Desfazer</button></div>
 
 <div class="total">
   <div class="in">
@@ -152,55 +194,62 @@
 
 <div class="modal" id="modal">
   <div class="box">
+    <h2>Terminar compra</h2>
     <p id="mTxt"></p>
-    <div class="row"><button class="sec" id="mNo">Cancelar</button><button class="dang" id="mYes">Remover</button></div>
+    <div class="row"><button class="btn sec" id="mNo">Cancelar</button><button class="btn pri" id="mYes">Terminar</button></div>
   </div>
 </div>
 
 <div class="modal" id="entrar">
   <div class="box">
-    <h2 style="font-size:16px;margin:0 0 8px">Lista compartilhada</h2>
-    <p style="font-size:14px;color:var(--muted)">Crie uma lista nova ou entre na lista de outra pessoa com o código dela.</p>
-    <div class="col"><button class="pri" id="criar">Criar lista nova</button></div>
+    <h2>Lista compartilhada</h2>
+    <p>Crie uma lista nova ou entre na lista de outra pessoa com o código dela.</p>
+    <div class="col"><button class="btn pri" id="criar">Criar lista nova</button></div>
     <div class="ou">ou</div>
     <form id="jF" autocomplete="off">
       <label for="jCod">Código da lista</label>
-      <input id="jCod" placeholder="santin-xxxx-xxxx" autocapitalize="none" spellcheck="false">
+      <input id="jCod" class="campo" placeholder="santin-xxxx-xxxx" autocapitalize="none" spellcheck="false">
       <div class="erro" id="jErro"></div>
-      <div class="col" style="margin-top:10px"><button type="submit" class="sec">Entrar nesta lista</button></div>
+      <div class="col" style="margin-top:10px"><button type="submit" class="btn sec">Entrar nesta lista</button></div>
     </form>
   </div>
 </div>
 
 <div class="modal" id="comp">
   <div class="box">
-    <h2 style="font-size:16px;margin:0 0 8px">Compartilhar lista</h2>
-    <p style="font-size:14px;color:var(--muted)">Quem abrir o link ou digitar este código vê e edita a mesma lista que você.</p>
+    <h2>Compartilhar lista</h2>
+    <p>Quem abrir o link ou digitar este código vê e edita a mesma lista que você.</p>
     <div class="cod" id="cCod"></div>
     <div class="col">
-      <button class="pri" id="cZap">Enviar pelo WhatsApp</button>
-      <button class="sec" id="cCopiar">Copiar link</button>
-      <button class="sec" id="cTrocar">Trocar de lista</button>
-      <button class="sec" id="cFechar">Fechar</button>
+      <button class="btn pri" id="cZap">Enviar pelo WhatsApp</button>
+      <button class="btn sec" id="cCopiar">Copiar link</button>
+      <div class="row"><button class="btn sec" id="cTrocar">Trocar de lista</button><button class="btn sec" id="cFechar">Fechar</button></div>
     </div>
   </div>
 </div>
 
 <div class="modal" id="ed">
   <form class="box" id="edF" autocomplete="off">
-    <h2>Editar item</h2>
-    <label for="eNome">Item</label>
-    <input id="eNome" required>
+    <h2 id="eTit">Editar item</h2>
+    <div class="grupo"><label for="eNome">Item</label><input id="eNome" class="campo" required></div>
     <div class="dois">
-      <div><label for="eQtd">Qtd.</label><input id="eQtd" type="number" inputmode="decimal" min="0" step="any"></div>
-      <div><label for="ePreco">Preço (un.)</label><input id="ePreco" type="text" inputmode="decimal" placeholder="R$ 0,00"></div>
+      <div><label for="eQtd" id="eQtdL">Quantidade</label>
+        <div style="display:flex;gap:6px"><input id="eQtd" class="campo" type="text" inputmode="decimal" style="text-align:center">
+          <div class="seg" role="group" aria-label="Unidade" id="eUn"><button type="button" data-un="un" aria-pressed="true">un</button><button type="button" data-un="kg" aria-pressed="false">kg</button></div></div></div>
+      <div><label for="ePreco" id="ePrecoL">Preço (un.)</label><input id="ePreco" class="campo" type="text" inputmode="decimal" placeholder="R$ 0,00"></div>
     </div>
     <div class="comp" id="eComp"></div>
-    <label class="marca"><input type="checkbox" id="eOk"> Já peguei este</label>
-    <div class="row"><button type="button" class="sec" id="eNo">Cancelar</button><button type="submit" class="pri">Salvar</button></div>
+    <div class="hist" id="eHist"></div>
+    <label class="marca"><input type="checkbox" id="eOk"> Já está no carrinho</label>
+    <div class="row">
+      <button type="button" class="btn dang" id="eDel" style="flex:none;width:48px;padding:0" aria-label="Apagar item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+      <button type="button" class="btn sec" id="eNo">Cancelar</button>
+      <button type="submit" class="btn pri" id="eSalvar">Salvar</button>
+    </div>
   </form>
 </div>
 
+<script src="catalogo.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
