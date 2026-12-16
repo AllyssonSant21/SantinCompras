@@ -20,13 +20,13 @@ Projeto **separado** do "Pra Onde Foi?" (repositório `praondefoi`): não mistur
 | `index.html` | Página única: estilo (CSS no `<style>`) e telas (lista, editar item, compartilhar, entrar na lista, confirmação). Carrega `app.js` como módulo. |
 | `app.js` | Toda a lógica: Firebase, código da lista, adicionar/editar/apagar itens, sugestões enquanto digita, un/kg, histórico de preços, totais, "Desfazer". |
 | `catalogo.js` | Banco fixo de sugestões (`window.CATALOGO`): nomes de produtos comuns; os que terminam com ` *` são vendidos por kg. |
-| `sw.js` | Service worker: guarda o app no aparelho para abrir sem internet. Ao mudar arquivos, **aumentar a versão** em `CACHE` (ex.: `santin-compras-v3`). |
+| `sw.js` | Service worker: guarda o app no aparelho para abrir sem internet. Ao mudar arquivos, **aumentar a versão** em `CACHE` (ex.: `santin-compras-v5`). |
 | `manifest.webmanifest` | Nome, cores e ícones para instalar na tela inicial. |
 | `icone-*.png`, `apple-touch-icon.png` | Ícones do app. |
 
 ## Visual
 
-Mesma estética do Pra Onde Foi?: fundo `#f5f6f8`, cartões brancos, marinho `#0E1525` + dourado `#FED13D`, fonte Libre Franklin, botões em pílula, janelas que sobem de baixo, cantos de 10–22px, modo escuro automático (`prefers-color-scheme`). As cores ficam nas variáveis CSS do `:root` em `index.html`.
+**Tema escuro para todos** (pedido do Allysson), na estética do Pra Onde Foi?: fundo grafite `#141414`, cartões `#1e1e1e`, dourado `#FED13D` nos botões e destaques, marinho `#0E1525`, fonte Libre Franklin, botões em pílula, janelas que sobem de baixo, cantos de 10–22px. As cores ficam nas variáveis CSS do `:root` em `index.html`: os valores claros ainda estão lá, mas os blocos `@media all{…}` (antes `prefers-color-scheme: dark`) sobrescrevem sempre. Para voltar ao modo automático, trocar `@media all` por `@media (prefers-color-scheme: dark)` e tirar `color-scheme:dark` do `:root`.
 
 ## Firebase
 

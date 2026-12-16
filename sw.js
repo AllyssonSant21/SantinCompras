@@ -1,5 +1,5 @@
 // guarda o app no aparelho para abrir mesmo sem internet
-const CACHE = 'santin-compras-v3';
+const CACHE = 'santin-compras-v4';
 const BASE = ['./', 'index.html', 'app.js', 'catalogo.js', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

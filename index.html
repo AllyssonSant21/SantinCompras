@@ -3,10 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#141414">
 <meta name="apple-mobile-web-app-title" content="Santin Compras">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -16,15 +15,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 <style>
-  /* estética do Pra Onde Foi?: fundo cinza-claro, cartões brancos, dourado #FED13D, marinho #0E1525, Libre Franklin */
+  /* tema escuro para todos (os valores claros abaixo são sobrescritos pelo bloco "@media all"); estética do Pra Onde Foi?: fundo cinza-claro, cartões brancos, dourado #FED13D, marinho #0E1525, Libre Franklin */
   :root{
+    color-scheme:dark;
     --bg:#f5f6f8; --surface:#ffffff; --field:#ffffff; --text:#1f1d1e; --muted:#67645d; --ph:#8a877f;
     --fg-rgb:31,29,30; --divider:rgba(var(--fg-rgb),.12); --line:rgba(var(--fg-rgb),.08); --track:rgba(var(--fg-rgb),.07);
     --navy:#0E1525; --gold:#FED13D; --gold-h:#ffdb5c; --gold-txt:#7f6200; --ink:#1f1d1e;
     --red:#b3261e; --red-bg:#fdecea; --green:#14713b; --green-bg:#e6f4ec;
     --overlay:rgba(20,20,20,.42); --shadow:0 10px 30px rgba(20,20,20,.14);
   }
-  @media (prefers-color-scheme: dark){
+  @media all{
     :root{ --bg:#141414; --surface:#1e1e1e; --field:#161616; --text:#f2f2f0; --muted:#a3a3a0; --ph:#8c8c88;
       --fg-rgb:242,242,240; --gold-txt:#FED13D;
       --red:#ff8a8d; --red-bg:rgba(229,72,77,.16); --green:#4cc38a; --green-bg:rgba(76,195,138,.14);
@@ -43,7 +43,7 @@
 
   /* topo */
   .topo{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
-  .logo{width:42px;height:42px;border-radius:12px;background:var(--navy);color:var(--gold);display:grid;place-items:center;flex:none}
+  .logo{width:42px;height:42px;border-radius:12px;background:var(--gold);color:var(--navy);display:grid;place-items:center;flex:none}
   .topo .txt{flex:1;min-width:0}
   h1{font-size:22px;font-weight:900;margin:0;letter-spacing:-.015em;line-height:1.1}
   .sub{color:var(--muted);font-size:13px}
@@ -61,7 +61,7 @@
   .seg{display:inline-flex;gap:2px;padding:3px;background:var(--track);border-radius:999px;height:46px;align-items:center}
   .seg button{height:40px;min-width:46px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted)}
   .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
-  @media (prefers-color-scheme: dark){ .seg button[aria-pressed="true"]{background:var(--gold);color:var(--ink)} }
+  @media all{ .seg button[aria-pressed="true"]{background:var(--gold);color:var(--ink)} }
   .add{height:46px;padding:0 18px;border-radius:999px;background:var(--gold);color:var(--ink);font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
   .add:active{background:var(--gold-h)}
 
@@ -90,7 +90,7 @@
   .chk svg{opacity:0}
   li.done .chk{background:var(--navy);border-color:var(--navy)}
   li.done .chk svg{opacity:1}
-  @media (prefers-color-scheme: dark){ li.done .chk{background:var(--gold);border-color:var(--gold)} li.done .chk path{stroke:var(--ink)} }
+  @media all{ li.done .chk{background:var(--gold);border-color:var(--gold)} li.done .chk path{stroke:var(--ink)} }
   .info{flex:1;min-width:0;cursor:pointer}
   .n{font-weight:600;overflow-wrap:anywhere}
   .meta{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
@@ -115,7 +115,7 @@
 
   /* aviso rápido (desfazer) */
   #toast{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;z-index:6;
-    background:var(--navy);color:#fff;border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);font-size:14px}
+    background:#262b38;color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);font-size:14px}
   #toast span{flex:1}
   #toast button{color:var(--gold);font-weight:700;padding:8px 10px}
 
