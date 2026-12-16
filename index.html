@@ -103,14 +103,25 @@
   .marca{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);margin:0 0 14px}
   .marca input{width:18px;height:18px;margin:0;accent-color:var(--pri-bg)}
   .pri{background:var(--pri-bg);color:var(--pri-fg)}
+  .topo .txt{flex:1;min-width:0}
+  .comp-btn{background:transparent;color:var(--text);border:1px solid var(--divider) !important;width:40px;height:40px;display:grid;place-items:center;flex:none}
+  .comp-btn:hover{background:var(--track)}
+  .cod{font:600 18px/1.3 ui-monospace,Menlo,Consolas,monospace;background:var(--track);border-radius:var(--r-campo);padding:10px;text-align:center;margin:0 0 12px;user-select:all;overflow-wrap:anywhere}
+  .col{display:flex;flex-direction:column;gap:8px}
+  .col button{padding:10px 14px;font-weight:500}
+  .ou{color:var(--muted);font-size:12px;text-align:center;margin:14px 0 8px}
+  .erro{color:var(--red);font-size:13px;min-height:0;margin:6px 2px 0}
+  .erro:empty{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topo">
     <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6"/></svg></div>
-    <div><h1>Santin Compras</h1><div class="sub" id="resumo">Lista de compras. Funciona sem internet.</div></div>
+    <div class="txt"><h1>Santin Compras</h1><div class="sub" id="resumo">Carregando…</div></div>
+    <button class="comp-btn" id="share" aria-label="Compartilhar lista"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><path d="M17 8v6M14 11h6"/></svg></button>
   </div>
+  <div class="erro" id="erro"></div>
 
   <form id="f" autocomplete="off">
     <input id="nome" placeholder="Adicionar item (ex.: Arroz 5 kg)" aria-label="Item" required>
@@ -146,6 +157,35 @@
   </div>
 </div>
 
+<div class="modal" id="entrar">
+  <div class="box">
+    <h2 style="font-size:16px;margin:0 0 8px">Lista compartilhada</h2>
+    <p style="font-size:14px;color:var(--muted)">Crie uma lista nova ou entre na lista de outra pessoa com o código dela.</p>
+    <div class="col"><button class="pri" id="criar">Criar lista nova</button></div>
+    <div class="ou">ou</div>
+    <form id="jF" autocomplete="off">
+      <label for="jCod">Código da lista</label>
+      <input id="jCod" placeholder="santin-xxxx-xxxx" autocapitalize="none" spellcheck="false">
+      <div class="erro" id="jErro"></div>
+      <div class="col" style="margin-top:10px"><button type="submit" class="sec">Entrar nesta lista</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="comp">
+  <div class="box">
+    <h2 style="font-size:16px;margin:0 0 8px">Compartilhar lista</h2>
+    <p style="font-size:14px;color:var(--muted)">Quem abrir o link ou digitar este código vê e edita a mesma lista que você.</p>
+    <div class="cod" id="cCod"></div>
+    <div class="col">
+      <button class="pri" id="cZap">Enviar pelo WhatsApp</button>
+      <button class="sec" id="cCopiar">Copiar link</button>
+      <button class="sec" id="cTrocar">Trocar de lista</button>
+      <button class="sec" id="cFechar">Fechar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="ed">
   <form class="box" id="edF" autocomplete="off">
     <h2>Editar item</h2>
@@ -161,130 +201,6 @@
   </form>
 </div>
 
-<script>
-const KEY = 'lista-compras-v1', KHIST = 'lista-compras-precos-v1';
-let itens = [], hist = {}, filtro = 'todos', editando = null;
-try { itens = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e) {}
-try { hist = JSON.parse(localStorage.getItem(KHIST)) || {}; } catch(e) {}
-const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(itens)); localStorage.setItem(KHIST, JSON.stringify(hist)); } catch(e) {} };
-const brl = v => v.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
-const num = s => { s = String(s||'').replace(/[^\d,.-]/g,''); if (s.includes(',')) s = s.replace(/\./g,'').replace(',','.'); return parseFloat(s) || 0; };
-const chave = n => n.trim().toLowerCase();
-const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const $ = id => document.getElementById(id);
-
-// diferença do preço atual para o da última compra
-function compara(i){
-  const h = hist[chave(i.nome)];
-  const base = i.ant != null ? i.ant : (h && h.id !== i.id ? h.preco : null);
-  if (base == null) return null;
-  if (!i.preco) return {t:`Última vez: ${brl(base)}`, c:''};
-  const d = i.preco - base;
-  if (Math.abs(d) < 0.005) return {t:`Mesmo preço da última vez`, c:''};
-  const pct = Math.round(Math.abs(d)/base*100);
-  return d > 0 ? {t:`▲ ${brl(d)} (${pct}%) mais caro que da última vez`, c:'sobe'} : {t:`▼ ${brl(-d)} (${pct}%) mais barato que da última vez`, c:'desce'};
-}
-
-function render(){
-  const vis = itens.filter(i => filtro==='todos' || (filtro==='ok' ? i.ok : !i.ok));
-  $('lista').innerHTML = vis.map(i => {
-    const sub = i.preco * i.qtd, cp = compara(i);
-    return `<li class="${i.ok?'done':''}" data-id="${i.id}">
-      <button class="chk" data-a="chk" aria-label="Marcar como comprado">
-        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <div class="info" data-a="ed"><div class="n">${esc(i.nome)}</div>
-        <div class="meta">${i.qtd} ${i.preco ? '× ' + brl(i.preco) : (i.qtd==1?'unidade':'unidades')}</div>
-        ${cp ? `<div class="cp ${cp.c}">${cp.t}</div>` : ''}</div>
-      ${i.preco ? `<div class="preco" data-a="ed">${brl(sub)}</div>` : `<button class="sempreco" data-a="ed">+ preço</button>`}
-      <button class="del" data-a="del" aria-label="Excluir"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
-    </li>`;
-  }).join('');
-  $('vazio').hidden = !!vis.length;
-  $('vazio').innerHTML = itens.length ? 'Nada aqui neste filtro.' : 'Sua lista está vazia.<br>Adicione o primeiro item acima.';
-
-  const total = itens.reduce((s,i)=>s+i.preco*i.qtd,0);
-  const ok = itens.filter(i=>i.ok).reduce((s,i)=>s+i.preco*i.qtd,0);
-  const nOk = itens.filter(i=>i.ok).length, nSem = itens.filter(i=>!i.preco).length;
-  $('tTotal').textContent = brl(total);
-  $('tOk').textContent = brl(ok);
-  $('tFalta').textContent = brl(total-ok);
-  $('prog').style.width = itens.length ? (nOk/itens.length*100)+'%' : 0;
-  $('resumo').textContent = itens.length ? `${nOk} de ${itens.length} itens no carrinho` + (nSem ? ` · ${nSem} sem preço` : '') : 'Lista de compras. Funciona sem internet.';
-  $('limpar').hidden = !nOk;
-}
-
-// quando o item vai pro carrinho com preço, guarda o preço para comparar na próxima compra
-function guardaPreco(i){
-  if (!i.ok || !i.preco) return;
-  const k = chave(i.nome), h = hist[k];
-  if (h && h.id !== i.id && i.ant == null) i.ant = h.preco;
-  hist[k] = {preco:i.preco, id:i.id};
-}
-
-$('f').addEventListener('submit', e => {
-  e.preventDefault();
-  const nome = $('nome').value.trim(); if (!nome) return;
-  itens.push({ id: Date.now()+''+Math.random(), nome, qtd: num($('qtd').value) || 1, preco: 0, ok:false });
-  salvar(); render();
-  $('nome').value=''; $('qtd').value='1'; $('nome').focus();
-});
-
-function abrirEdicao(it){
-  editando = it;
-  $('eNome').value = it.nome; $('eQtd').value = it.qtd;
-  $('ePreco').value = it.preco ? it.preco.toFixed(2).replace('.',',') : '';
-  $('eOk').checked = it.preco ? it.ok : true;
-  atualizaComp();
-  $('ed').classList.add('show');
-  setTimeout(() => $('ePreco').focus(), 50);
-}
-function atualizaComp(){
-  if (!editando) return;
-  const cp = compara({...editando, nome:$('eNome').value, preco:num($('ePreco').value)});
-  $('eComp').className = 'comp ' + (cp ? cp.c : '');
-  $('eComp').textContent = cp ? cp.t : '';
-}
-['ePreco','eNome'].forEach(id => $(id).addEventListener('input', atualizaComp));
-$('eNo').onclick = () => { $('ed').classList.remove('show'); editando = null; };
-$('edF').addEventListener('submit', e => {
-  e.preventDefault();
-  const it = editando; if (!it) return;
-  it.nome = $('eNome').value.trim() || it.nome;
-  it.qtd = num($('eQtd').value) || 1;
-  it.preco = num($('ePreco').value);
-  it.ok = $('eOk').checked;
-  guardaPreco(it);
-  salvar(); render();
-  $('ed').classList.remove('show'); editando = null;
-});
-
-$('lista').addEventListener('click', e => {
-  const b = e.target.closest('[data-a]'); if (!b) return;
-  const id = b.closest('li').dataset.id, it = itens.find(i=>i.id===id);
-  if (b.dataset.a==='ed') return abrirEdicao(it);
-  if (b.dataset.a==='chk') { it.ok = !it.ok; guardaPreco(it); }
-  if (b.dataset.a==='del') itens = itens.filter(i=>i.id!==id);
-  salvar(); render();
-});
-
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  filtro = b.dataset.f;
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on', x===b));
-  render();
-});
-
-$('limpar').onclick = () => {
-  $('mTxt').textContent = `Remover ${itens.filter(i=>i.ok).length} item(ns) já comprado(s)? Os preços ficam guardados para comparar na próxima compra.`;
-  $('modal').classList.add('show');
-};
-$('mNo').onclick = () => $('modal').classList.remove('show');
-$('mYes').onclick = () => { itens = itens.filter(i=>!i.ok); salvar(); render(); $('modal').classList.remove('show'); };
-
-render();
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
-}
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
