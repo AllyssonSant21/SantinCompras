@@ -251,21 +251,26 @@ function metaDe(i){
   return `${q} un.` + (i.preco ? ` × ${brl(i.preco)}` : '');
 }
 function render(){
-  const vis = itens.filter(i => filtro==='todos' || (filtro==='ok' ? i.ok : !i.ok));
+  const bq = filtro === 'busca' ? $('busca').value.trim() : '', nbq = chave(bq);
+  const vis = itens.filter(i => filtro==='busca' ? (!nbq || chave(i.nome).includes(nbq)) : filtro==='todos' || (filtro==='ok' ? i.ok : !i.ok));
   $('lista').innerHTML = vis.map(i => {
     const sub = i.preco * i.qtd, cp = compara(i);
     return `<li class="${i.ok?'done':''}" data-id="${esc(i.id)}">
       <button class="chk" data-a="chk" aria-label="${i.ok ? 'Tirar do carrinho' : 'Pôr no carrinho'}">
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" stroke="#FED13D" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <div class="info" data-a="ed"><div class="n">${esc(i.nome)}</div>
+      <div class="info" data-a="ed"><div class="n">${nbq ? destaca(i.nome, bq) : esc(i.nome)}</div>
         <div class="meta">${metaDe(i)}</div>
         ${cp ? `<div class="cp ${cp.c}">${esc(cp.t)}</div>` : ''}</div>
       ${i.preco ? `<div class="preco" data-a="ed">${brl(sub)}</div>` : `<button class="sempreco" data-a="ed">+ preço</button>`}
     </li>`;
   }).join('');
   $('vazio').hidden = !!vis.length;
-  $('vazio').innerHTML = itens.length ? 'Nada aqui neste filtro.' : 'A lista está vazia.<br>Escreva o primeiro item ali em cima.';
+  $('vazio').innerHTML = nbq
+    ? `<b>${esc(bq)}</b> não está na lista.<br><button class="btn pri" data-nome="${esc(bq)}">Pôr ${esc(bq)} na lista</button>` +
+      (() => { const sg = sugestoes(bq).filter(x => x.k !== nbq).slice(0, 3);
+        return sg.length ? '<div class="chips">' + sg.map(x => `<button data-nome="${esc(x.nome)}">+ ${esc(x.nome)}</button>`).join('') + '</div>' : ''; })()
+    : itens.length ? 'Nada aqui neste filtro.' : 'A lista está vazia.<br>Escreva o primeiro item ali em cima.';
 
   const total = itens.reduce((s,i)=>s+i.preco*i.qtd,0);
   const ok = itens.filter(i=>i.ok).reduce((s,i)=>s+i.preco*i.qtd,0);
@@ -283,7 +288,13 @@ function render(){
 $('f').addEventListener('submit', e => {
   e.preventDefault();
   if (!codigo) return abre('entrar');
-  const nome = $('nome').value.trim().replace(/\s+/g, ' '); if (!nome) return;
+  adicionar($('nome').value, num($('qtd').value) || 1);
+  $('nome').value = ''; $('qtd').value = '1'; setUnAdd('un', false);
+  $('sug').hidden = true; $('nome').focus();
+});
+function adicionar(texto, q){
+  let nome = String(texto).trim().replace(/\s+/g, ' '); if (!nome) return;
+  nome = nome.charAt(0).toUpperCase() + nome.slice(1); // "sabao" vira "Sabao"
   let k = chave(nome), h = hist[k];
   if (!h) { // "cafe" vira "Café 500 g" se for o único café que vocês já compraram
     const parecidos = Object.keys(hist).filter(x => x.startsWith(k + ' '));
@@ -291,7 +302,6 @@ $('f').addEventListener('submit', e => {
   }
   const cat = CAT.find(c => c.k === k);
   const un = unManual ? unAdd : (h && h.un) || (cat && cat.un) || unAdd;
-  const q = num($('qtd').value) || 1;
   const igual = itens.find(i => !i.ok && chave(i.nome) === k);
   if (igual) {
     igual.qtd = +(igual.qtd + q).toFixed(3);
@@ -301,9 +311,8 @@ $('f').addEventListener('submit', e => {
     gravaItem({ id: novoId(), nome: h ? h.nome : nome, qtd: q, un, preco: 0, ok: false, ordem: Date.now() });
     lembraItem(h ? h.nome : nome, un);
   }
-  $('nome').value = ''; $('qtd').value = '1'; setUnAdd('un', false);
-  $('sug').hidden = true; $('nome').focus();
-});
+  return igual ? igual.nome : (h ? h.nome : nome);
+}
 
 // ---------- editar ----------
 function abrirEdicao(it){
@@ -354,8 +363,21 @@ $('lista').addEventListener('click', e => {
 
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   filtro = b.dataset.f;
+  $('buscaBox').hidden = filtro !== 'busca';
+  if (filtro === 'busca') setTimeout(() => $('busca').focus(), 30);
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on', x===b));
   render();
+});
+
+// ---------- buscar na lista ----------
+$('busca').addEventListener('input', () => { $('buscaX').hidden = !$('busca').value; render(); });
+$('busca').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('buscaX').onclick = () => { $('busca').value = ''; $('buscaX').hidden = true; render(); $('busca').focus(); };
+$('vazio').addEventListener('click', e => {
+  const bt = e.target.closest('[data-nome]'); if (!bt) return;
+  if (!codigo) return abre('entrar');
+  const nome = adicionar(bt.dataset.nome, 1);
+  if (nome) aviso(`${nome} entrou na lista.`);
 });
 
 // ---------- terminar compra ----------

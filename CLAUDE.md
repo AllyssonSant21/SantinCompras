@@ -17,10 +17,10 @@ Projeto **separado** do "Pra Onde Foi?" (repositório `praondefoi`): não mistur
 
 | Arquivo | Para que serve |
 |---|---|
-| `index.html` | Página única: estilo (CSS no `<style>`) e telas (lista, editar item, compartilhar, entrar na lista, confirmação). Carrega `app.js` como módulo. |
-| `app.js` | Toda a lógica: Firebase, código da lista, adicionar/editar/apagar itens, sugestões enquanto digita, un/kg, histórico de preços, totais, "Desfazer". |
+| `index.html` | Página única: estilo (CSS no `<style>`) e telas (lista com abas Todos/Faltam/No carrinho/Buscar, editar item, compartilhar, entrar na lista, confirmação). Carrega `app.js` como módulo. |
+| `app.js` | Toda a lógica: Firebase, código da lista, adicionar/editar/apagar itens, sugestões enquanto digita, aba Buscar (procura na lista sem ligar para acento; se não achar, oferece pôr o item ou um nome parecido), un/kg, histórico de preços, totais, "Desfazer". |
 | `catalogo.js` | Banco fixo de sugestões (`window.CATALOGO`): nomes de produtos comuns; os que terminam com ` *` são vendidos por kg. |
-| `sw.js` | Service worker: guarda o app no aparelho para abrir sem internet. Ao mudar arquivos, **aumentar a versão** em `CACHE` (ex.: `santin-compras-v5`). |
+| `sw.js` | Service worker: guarda o app no aparelho para abrir sem internet. Ao mudar arquivos, **aumentar a versão** em `CACHE` (ex.: `santin-compras-v6`). |
 | `manifest.webmanifest` | Nome, cores e ícones para instalar na tela inicial. |
 | `icone-*.png`, `apple-touch-icon.png` | Ícones do app. |
 

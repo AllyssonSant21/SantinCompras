@@ -80,6 +80,17 @@
   .tabs{display:flex;gap:2px;margin:16px 0 10px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:999px}
   .tabs button{flex:1;padding:8px 0;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted)}
   .tabs button.on{background:var(--gold);color:var(--ink)}
+  .tabs button[data-f="busca"]{display:flex;align-items:center;justify-content:center;gap:4px}
+  .busca{display:flex;align-items:center;gap:8px;margin:0 0 10px;background:var(--surface);border:1.5px solid var(--gold);border-radius:12px;padding:0 6px 0 14px;height:48px;color:var(--muted)}
+  .busca input{flex:1;min-width:0;border:0;background:none;font-size:16px;height:100%;color:var(--text)}
+  .busca input::placeholder{color:var(--ph);opacity:1}
+  .busca input:focus-visible{outline:none}
+  .vazio .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+  .vazio .chips button{border:1.5px solid var(--divider);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600;color:var(--text);min-height:44px}
+  .busca input::-webkit-search-cancel-button{display:none}
+  #buscaX{width:36px;height:36px;border-radius:999px;font-size:22px;line-height:1;color:var(--muted)}
+  .n b{color:var(--gold-txt);font-weight:700}
+  .vazio .btn{width:auto;display:inline-flex;margin-top:14px}
 
   /* lista */
   #lista{list-style:none;padding:0;margin:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -174,6 +185,12 @@
     <button data-f="todos" class="on">Todos</button>
     <button data-f="falta">Faltam</button>
     <button data-f="ok">No carrinho</button>
+    <button data-f="busca" aria-label="Buscar na lista"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Buscar</button>
+  </div>
+  <div class="busca" id="buscaBox" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="busca" type="search" placeholder="Já coloquei na lista?" aria-label="Buscar item na lista" autocomplete="off" enterkeyhint="search">
+    <button type="button" id="buscaX" aria-label="Limpar busca" hidden>×</button>
   </div>
 
   <ul id="lista"></ul>
